@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Story Writer (Gender Fixed)</title>
+    <!-- Merriweather Font for Story Reading -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Marked.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* --- GLOBAL UI (White & Sober) --- */
+        :root {
+            --primary: #2563eb; 
+            --hover: #1d4ed8;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text-dark: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 40px 20px;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card);
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        h1 {
+            text-align: center;
+            color: #0f172a;
+            font-weight: 800;
+            margin-bottom: 30px;
+        }
+
+        /* --- INPUTS --- */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .grid-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #334155;
+            text-transform: uppercase;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fff;
+            color: #333;
+            font-family: 'Segoe UI', sans-serif;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea { resize: vertical; min-height: 120px; }
+
+        /* --- BUTTONS --- */
+        .btn-main {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+            margin-top: 10px;
+        }
+
+        .btn-main:hover {
+            background: var(--hover);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-main:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
+
+        /* --- OUTPUT AREA --- */
+        #result-area {
+            margin-top: 40px;
+            display: none;
+            border-top: 2px solid #f1f5f9;
+            padding-top: 40px;
+        }
+
+        .story-content {
+            font-family: 'Merriweather', serif;
+            line-height: 1.6;
+            font-size: 17px;
+            color: #2d3748;
+            text-align: justify;
+        }
+
+        .story-content h1, .story-content h2, .story-content h3 {
+            font-family: 'Segoe UI', sans-serif;
+            color: #111;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        /* Bullet Points Style */
+        .story-content ul {
+            background: #f1f5f9;
+            padding: 20px 20px 20px 40px;
+            border-radius: 8px;
+            border-left: 5px solid var(--primary);
+            margin-bottom: 20px;
+        }
+
+        /* --- ACTION BUTTONS --- */
+        .action-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .btn-sec {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-sec:hover { background: #e2e8f0; transform: translateY(-2px); }
+        .btn-green { background: #10b981; color: white; border: none; }
+        .btn-green:hover { background: #059669; }
+
+        /* Loader */
+        .loader {
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            color: #64748b;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <h1>📖 Pro Story Writer</h1>
+    <h3>📖 0300-568-2345</h3>
+    <!-- Step 1: Plot -->
+    <div class="input-group">
+        <label>Story Plot (Kahani ka idea)</label>
+        <textarea id="plot" placeholder="Example: A thirsty crow looks for water..."></textarea>
+    </div>
+
+    <!-- Step 2: Character Details (Grid) -->
+    <div class="grid-row">
+        <div>
+            <label>Character Name</label>
+            <input type="text" id="character" placeholder="e.g. The Crow">
+        </div>
+
+        <!-- NEW: GENDER DROPDOWN -->
+        <div>
+            <label>Gender (He/She)</label>
+            <select id="gender">
+                <option value="Male" selected>Male (He/Him)</option>
+                <option value="Female">Female (She/Her)</option>
+                <option value="Neutral">Neutral (It/They)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Step 3: Difficulty (Grid) -->
+    <div class="input-group">
+        <label>Difficulty Level</label>
+        <select id="complexity">
+            <option value="Easy" selected>Easy (Simple English)</option>
+            <option value="Medium">Medium (Standard)</option>
+            <option value="Hard">Hard (Advanced Vocabulary)</option>
+        </select>
+    </div>
+
+    <button onclick="writeStory()" id="genBtn" class="btn-main">✨ Write Story</button>
+
+    <div class="loader" id="loader">Thinking & Writing... Please wait...</div>
+
+    <!-- Output -->
+    <div id="result-area">
+        <div id="story-text" class="story-content"></div>
+        
+        <div class="action-row" id="actions">
+            <button class="btn-sec" onclick="copyStory()">📋 Copy Text</button>
+            <button class="btn-sec btn-green" onclick="downloadDoc()">💾 Download MS Word</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const MODEL = 'mistral'; 
+
+    async function writeStory() {
+        const plot = document.getElementById('plot').value;
+        const char = document.getElementById('character').value;
+        const gender = document.getElementById('gender').value; // Get Gender
+        const complexity = document.getElementById('complexity').value;
+        
+        const btn = document.getElementById('genBtn');
+        const loader = document.getElementById('loader');
+        const resultArea = document.getElementById('result-area');
+        const storyTextDiv = document.getElementById('story-text');
+        const actionRow = document.getElementById('actions');
+
+        if (!plot) { alert("Please write a plot first."); return; }
+
+        // UI Reset
+        btn.disabled = true;
+        loader.style.display = 'block';
+        resultArea.style.display = 'none';
+        actionRow.style.display = 'none';
+
+        // --- COMPLEXITY LOGIC ---
+        let instruction = "";
+        if (complexity === "Easy") {
+            instruction = "Use very simple words, short sentences, and easy grammar suitable for children.";
+        } else if (complexity === "Medium") {
+            instruction = "Use standard professional vocabulary and engaging sentence flow.";
+        } else {
+            instruction = "Use advanced literary vocabulary, metaphors, and sophisticated language.";
+        }
+
+        // --- PROMPT (Updated for Gender) ---
+        const prompt = `Write a story based on this plot: "${plot}".
+        
+        Main Character Name: ${char}
+        Main Character Gender: ${gender} (Ensure you use pronouns like ${gender === 'Male' ? 'He/Him' : (gender === 'Female' ? 'She/Her' : 'It/They')} correctly).
+        
+        Level: ${complexity} English.
+        Instruction: ${instruction}
+        
+        STRICT STRUCTURE REQUIRED:
+        1. Title: Create a catchy title.
+        2. Introduction: Start the story.
+        3. Key Points: List 3-4 key events of the story using BULLET POINTS.
+        4. Main Story: Write the full story with headings for different scenes.
+        5. Conclusion: End with a moral or conclusion.`;
+
+        try {
+            const seed = Math.floor(Math.random() * 99999);
+            const url = `https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=${MODEL}&seed=${seed}`;
+            
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Server Busy");
+            
+            const markdown = await response.text();
+            
+            storyTextDiv.innerHTML = marked.parse(markdown);
+            
+            resultArea.style.display = 'block';
+            actionRow.style.display = 'flex';
+
+        } catch (error) {
+            alert("Error: " + error.message);
+        } finally {
+            loader.style.display = 'none';
+            btn.disabled = false;
+        }
+    }
+
+    // Copy Function
+    function copyStory() {
+        const content = document.getElementById('story-text');
+        const type = "text/html";
+        const blob = new Blob([content.innerHTML], { type });
+        const data = [new ClipboardItem({ [type]: blob })];
+        navigator.clipboard.write(data).catch(() => navigator.clipboard.writeText(content.innerText));
+        alert("Copied!");
+    }
+
+    // Download Function
+    function downloadDoc() {
+        const content = document.getElementById('story-text').innerHTML;
+        const preHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Story</title>
+        <style>body{font-family: 'Times New Roman', serif; font-size:12pt; text-align:justify; line-height:1.5;} ul{margin-bottom:15px;}</style>
+        </head><body>`;
+        const postHtml = "</body></html>";
+        const html = preHtml + content + postHtml;
+        const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+        const url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(html);
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'Story.doc';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
